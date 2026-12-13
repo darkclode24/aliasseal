@@ -1,0 +1,24 @@
+{
+  "gate_log_matches": 13,
+  "approval_hashes": [
+    "2e702b989d8bc619c88f02af398888318305c5ff855db3f6c134eebbccb5d331",
+    "cd5aa1d8047c4d9420bcdcc3db1bf78d70a549f9abf27517effb9d5bbb933685",
+    "a01966224b00ae53ad5b61d7a2476c685fecdc3672da68c25d2582f60cb76853"
+  ],
+  "live_version": "2",
+  "runtime_grants": {
+    "Builder": [
+      "lambda:ListVersionsByFunction",
+      "lambda:PublishVersion",
+      "lambda:UpdateFunctionCode"
+    ],
+    "Gate": [
+      "kms:Verify",
+      "lambda:GetAlias",
+      "lambda:GetFunctionConfiguration",
+      "lambda:UpdateAlias"
+    ],
+    "Scrubber": []
+  },
+  "code_sha256": "mIEFyEK3rTNVnOEDTGhnN+8H01Ln7ShpGoknjy6zMfA="
+}
