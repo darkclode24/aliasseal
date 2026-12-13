@@ -1,0 +1,4 @@
+root: ./
+structure:
+  readme: docs/build-notes.md
+  summary: docs/SUMMARY.md
