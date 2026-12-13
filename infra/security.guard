@@ -1,0 +1,34 @@
+let functions = Resources.*[ Type == "AWS::Lambda::Function" ]
+let roles = Resources.*[ Type == "AWS::IAM::Role" ]
+let groups = Resources.*[ Type == "AWS::Logs::LogGroup" ]
+
+rule private_invocation {
+  Resources.*[ Type IN ["AWS::Lambda::Url", "AWS::Lambda::Permission"] ] empty
+  %functions {
+    Properties.Runtime == "python3.12"
+    Properties.Timeout <= 30
+  }
+}
+
+rule scoped_roles {
+  %roles {
+    Properties.ManagedPolicyArns !exists
+    Properties.AssumeRolePolicyDocument.Statement[*].Principal.Service == "lambda.amazonaws.com"
+    Properties.Policies[*].PolicyDocument.Statement[*] {
+      Resource is_struct
+      Action[*] NOT IN ["*", "kms:Sign", "iam:PassRole"]
+    }
+  }
+}
+
+rule signing_key {
+  Resources.ApprovalKey {
+    Properties.KeyUsage == "SIGN_VERIFY"
+    Properties.KeySpec == "ECC_NIST_P256"
+    DeletionPolicy == "Retain"
+  }
+}
+
+rule short_logs {
+  %groups.Properties.RetentionInDays == 7
+}
