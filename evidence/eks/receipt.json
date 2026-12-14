@@ -1,0 +1,193 @@
+{
+  "statement": {
+    "lab": {
+      "start": "2026-12-13T07:06:23.664389+00:00",
+      "end": "2026-12-13T07:07:13.736092+00:00",
+      "region": "ap-southeast-3",
+      "kubernetes": "1.36",
+      "approved": "sha256:01bebfefef5f6549eb5d8362df5838ece97830be9bdaecbe0c61283a2e44f817",
+      "unsigned": "sha256:c30bf8f70f47f70497692c8ec6b8734c8ddaacf33306c4b8a1fe52bdfa2453ee",
+      "admission": [
+        {
+          "case": "approved",
+          "outcome": "allow",
+          "control": "accepted"
+        },
+        {
+          "case": "unsigned",
+          "outcome": "deny",
+          "control": "aliasseal-signature"
+        },
+        {
+          "case": "other-registry",
+          "outcome": "deny",
+          "control": "AS02"
+        },
+        {
+          "case": "token",
+          "outcome": "deny",
+          "control": "AS03"
+        },
+        {
+          "case": "writable",
+          "outcome": "deny",
+          "control": "AS04"
+        },
+        {
+          "case": "override",
+          "outcome": "deny",
+          "control": "AS05"
+        },
+        {
+          "case": "privileged",
+          "outcome": "deny",
+          "control": "PodSecurity"
+        },
+        {
+          "case": "sidecar",
+          "outcome": "deny",
+          "control": "AS01"
+        }
+      ],
+      "ready_replicas": 2,
+      "distinct_workers": 2,
+      "runtime_digests": [
+        "sha256:01bebfefef5f6549eb5d8362df5838ece97830be9bdaecbe0c61283a2e44f817",
+        "sha256:01bebfefef5f6549eb5d8362df5838ece97830be9bdaecbe0c61283a2e44f817"
+      ],
+      "response": {
+        "schema": 2,
+        "outcome": "accepted",
+        "method": "POST"
+      }
+    },
+    "audit": [
+      {
+        "case": "approved",
+        "code": 201,
+        "audit_id": "d83801c3-a2de-4965-a270-0f9e934f4287",
+        "at": "2026-12-13T07:06:28.332065Z"
+      },
+      {
+        "case": "unsigned",
+        "code": 400,
+        "audit_id": "e4570bb6-730c-45d3-b98e-4c8140a75035",
+        "at": "2026-12-13T07:06:33.108692Z"
+      },
+      {
+        "case": "other-registry",
+        "code": 422,
+        "audit_id": "14e8f860-0335-4802-ac8e-fddfe798b0f7",
+        "at": "2026-12-13T07:06:37.775823Z"
+      },
+      {
+        "case": "token",
+        "code": 422,
+        "audit_id": "b80c8333-0def-4dfd-9548-172e0e6b9ef7",
+        "at": "2026-12-13T07:06:42.332149Z"
+      },
+      {
+        "case": "writable",
+        "code": 422,
+        "audit_id": "057a83ed-a1e6-42d5-9b29-75c030357652",
+        "at": "2026-12-13T07:06:46.805578Z"
+      },
+      {
+        "case": "override",
+        "code": 422,
+        "audit_id": "e90d3dcb-75f1-4a6f-8ad0-45e9c2fc4274",
+        "at": "2026-12-13T07:06:51.686631Z"
+      },
+      {
+        "case": "privileged",
+        "code": 403,
+        "audit_id": "2397fe27-baa5-4727-9277-74e60bf90232",
+        "at": "2026-12-13T07:06:56.390809Z"
+      },
+      {
+        "case": "sidecar",
+        "code": 422,
+        "audit_id": "136988da-9670-4922-a4a1-19cea4c4ab0f",
+        "at": "2026-12-13T07:07:00.848857Z"
+      }
+    ],
+    "inputs": {
+      "containers/Dockerfile": "8529839151537197c7f07f1343d3f1af55a86ebc7a66ae302fae361f7f33cb1b",
+      "containers/server.py": "0f030d0d01a43edbfa6cdb2893752e0e25b27859b61dcc130826004be63b14ce",
+      "workload/release.py": "29566d007d2498d7485a2a68777f64392137a40f5a34f65c1e8de0345cb276c9",
+      "containers/admission.yaml": "7e1a080a8391c7d24165e8e0241e6c5a4a431729e911729e8a3b80c8b927eed0",
+      "containers/namespace.yaml": "de8f39ccd4dcdfe2fc13233b1f7f7d114d87cf0cc90135f4c13e3748c4cf6c3a",
+      "containers/workload.yaml": "9e3e719df9d0c4c9fe2f688002b91180e751b8c5e13453a1dac8ede87e86d006",
+      "containers/kyverno-values.yaml": "aa40cc6a9a70e54d463743b5ad18fc06ed44b0412ce111daa6cbeb1e57f347e0",
+      "infra/lab.yaml": "9551c4ddc04baaa6031382bf234556ce1d59f8b8450d8186e79eaa28c8823163",
+      "infra/reader.py": "04d5a88b03b2bad0891ac259eeaceb2ea771205f8c48177514d66bcc1c08f17e",
+      "infra/artifacts.yaml": "aa5872295ceb04781f1724b06e948414362ce53e91e057cbfaa1ac6c176833ff"
+    },
+    "sbom_sha256": "3625665977fa3cb3f560c2d9e61438bfd7862f8b95a85a352b50229d1bb3ab18",
+    "ecr_severities": {},
+    "trivy": {
+      "initial": {
+        "version": "0.77.0",
+        "timestamp": "2026-12-13T13:55:00.0658382+07:00",
+        "digest": "sha256:d440b9f8ae4d8a6999ef943fe8caa2bb436fc158959921e35593f234be8fa7b7",
+        "findings": [
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2025-8869",
+            "Severity": "MEDIUM"
+          },
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2026-13346",
+            "Severity": "MEDIUM"
+          },
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2026-3219",
+            "Severity": "MEDIUM"
+          },
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2026-6357",
+            "Severity": "MEDIUM"
+          },
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2026-8643",
+            "Severity": "MEDIUM"
+          },
+          {
+            "PkgName": "pip",
+            "InstalledVersion": "25.0.1",
+            "VulnerabilityID": "CVE-2026-1703",
+            "Severity": "LOW"
+          }
+        ]
+      },
+      "release": {
+        "version": "0.77.0",
+        "timestamp": "2026-12-13T13:55:45.221879+07:00",
+        "digest": "sha256:01bebfefef5f6549eb5d8362df5838ece97830be9bdaecbe0c61283a2e44f817",
+        "findings": []
+      }
+    },
+    "service_account_denied": [
+      "get secrets",
+      "patch deployments"
+    ],
+    "zones": [
+      "ap-southeast-3a",
+      "ap-southeast-3b"
+    ],
+    "node_versions": [
+      "v1.36.7-eks-ea69a9e"
+    ]
+  },
+  "public_key_der": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq6lGL59u2fxLZGjLnLCUoum6U60QtsRK9pYn1WbWgfJwCgBNDACM+VCj99HZVK8T/+0tiULxyDJdnLTUdh49tg==",
+  "signature": "MEUCIHPFsWAsPvyJPe3y2zEWZcnR5z2439c7V3IiJSIPdblvAiEAxQXj228n5vD2eAwAJUmi5RXefvN0WcYjtOldl+KspWE="
+}
