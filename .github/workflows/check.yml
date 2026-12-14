@@ -44,7 +44,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tgz
-          echo 'c9504e6ff8184b91e8e7266c84ad8538f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum --check
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum --check
           tar -xzf trivy.tgz trivy
       - name: Block known vulnerabilities and generate the component inventory
         run: |
