@@ -27,8 +27,29 @@ jobs:
       - run: ruff format --check .
       - run: python -m unittest discover -s tests -v
       - run: python infra/build.py
-      - run: cfn-lint -r ap-southeast-3 -t build/stack.json
+      - run: cfn-lint -r ap-southeast-3 -t build/stack.json infra/lab.yaml infra/artifacts.yaml
       - run: python -m tools.verify
+      - run: python -m tools.receipt
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the scrubber without cloud credentials
+        run: docker build --platform linux/amd64 --provenance=false -f containers/Dockerfile -t aliasseal:ci .
+      - name: Check the scanner checksum before extraction
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tgz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum --check
+          tar -xzf trivy.tgz trivy
+      - name: Block known vulnerabilities and generate the component inventory
+        run: |
+          "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln --exit-code 1 aliasseal:ci
+          "$RUNNER_TEMP/trivy" image --image-src docker --format cyclonedx --output "$RUNNER_TEMP/scrubber.cdx.json" aliasseal:ci
 
   review:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

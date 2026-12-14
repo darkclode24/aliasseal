@@ -38,4 +38,10 @@ The [three CloudTrail records](../evidence/trail.json) let me match each live re
 
 ![The live alias points to version 2 and records version 1 as the previous target](console/lambda-scrubber-aliases.png)
 
+## Falling for the same false positive on EKS
+
+Funny enough, I caught myself making the exact same mistake when testing a privileged container on Kubernetes. I copied the approved pod manifest, set `privileged: true`, and got an immediate refusal, except the API server returned HTTP 422 instead of a policy denial.
+
+Because the copied manifest still had `allowPrivilegeEscalation: false`, Kubernetes threw out the contradictory spec during schema validation before Pod Security Admission ever ran. Once I [fixed both fields in the test](../tools/admission.py) and ran the dry run again, the restricted Pod Security profile blocked it with HTTP 403. That is why the [signed EKS receipt](../evidence/eks/receipt.json) pairs each decision with its matching EKS audit code, and the [container notes](containers.md) walk through the other seven probes.
+
 If you want to see what the gate trusts and what stays outside its reach, the [design notes](design.md) lay out the full threat model.

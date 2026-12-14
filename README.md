@@ -1,10 +1,14 @@
 ![AliasSeal, signed Lambda releases](docs/cover.png)
 
-I built AliasSeal because I wanted to see how much damage a compromised build job can still do if it can publish new AWS Lambda versions but cannot move the `live` alias on its own. Every traffic switch has to go through a separate release gate with a short-lived approval signed by AWS KMS.
+I built AliasSeal because I wanted to see how much damage a compromised build job can still do if it can publish new artifacts without having permission to put them into production. I tested that boundary across two AWS runtimes using the same [Python event scrubber](workload/release.py): a KMS-gated Lambda alias and an EKS cluster enforcing Cosign signatures alongside Kubernetes admission policies.
 
-[Build notes](docs/build-notes.md) · [Permissions and limits](docs/design.md) · [Run the lab](docs/operations.md)
+[Build notes](docs/build-notes.md) · [Permissions and limits](docs/design.md) · [Container and EKS notes](docs/containers.md) · [Run the lab](docs/operations.md)
 
-## What happened after a rollback
+![AliasSeal serverless and container release architecture](docs/architecture.png)
+
+*Figure 1. Keeping artifact publishing separate from runtime enforcement across Lambda and EKS.*
+
+## Lambda: what happened after a rollback
 
 During a live run in AWS Jakarta on 13 December 2026, I ended up signing two approvals twelve seconds apart for the exact same promotion from version 1 to version 2. Between them I rolled back to version 1 and tried replaying the first approval, which still had nearly three minutes left and a valid KMS signature, yet the gate rejected it as `stale`.
 
@@ -15,8 +19,6 @@ Rolling back restored version 1, but Lambda still assigned the alias a brand new
 | Promote | 1 → 2 | `37d28f18` |
 | Roll back | 2 → 1 | `9e124d14` |
 | Promote again | 1 → 2 | `9fd56c3f` |
-
-## What I tested
 
 Across the [Jakarta run](evidence/drill.json), I matched 13 gate decisions to [CloudWatch logs](evidence/audit.json) and all three live alias moves to [CloudTrail events](evidence/trail.json).
 
@@ -31,18 +33,7 @@ Across the [Jakarta run](evidence/drill.json), I matched 13 gate decisions to [C
 | Signed rollback and fresh promotion | Both accepted |
 
 <details>
-<summary>How the gate works and what AWS recorded</summary>
-
-```mermaid
-flowchart LR
-    B[Builder] -->|Publish ZIP| V[Numbered version]
-    O[Operator] -->|Request signature| K[AWS KMS]
-    O -->|Signed approval| G[Release gate]
-    G -->|Verify signature| K
-    G -->|Check ZIP hash| V
-    G -->|UpdateAlias with RevisionId| A[live alias]
-    A -->|Routes requests| V
-```
+<summary>CloudTrail event history for the Lambda gate</summary>
 
 ![CloudTrail event history for alias changes by the gate](docs/console/cloudtrail-events.png)
 
@@ -50,6 +41,33 @@ The console capture includes a couple of manual tests I ran afterward, while the
 
 </details>
 
-## Where I stopped for now
+## EKS: when the image is signed, but the pod spec is not
 
-This first milestone covers one Lambda function and one `live` alias. Next I want to take the same [event scrubber](workload/release.py) into a container on EKS and see whether a signed image alone stops someone from overriding the command Kubernetes runs. Thanks for taking a look :)
+Next I packaged the same scrubber into a non-root Docker image, stripped `pip` after Trivy flagged six findings in it, signed the digest with Cosign and AWS KMS, and pushed it to private Amazon ECR next to an unsigned copy. Kyverno let the signed image through and blocked the unsigned one.
+
+Signing the digest alone does not control how Kubernetes launches the container, though. Keeping the exact same signed digest, I added one line to the pod spec:
+
+```yaml
+command: ["/bin/false"]
+```
+
+The Cosign signature stayed valid even though the container would have exited immediately instead of serving traffic, so a [separate ValidatingAdmissionPolicy rule](containers/admission.yaml) caught the override and rejected it with `AS05`.
+
+| Admission probe | Result | Enforcing control |
+| --- | --- | --- |
+| Approved signed pod | Allowed | Kyverno, CEL, and Pod Security |
+| Unsigned image in same ECR repo | Denied | Kyverno image verification |
+| Image from unapproved registry | Denied | Native CEL (`AS01`) |
+| Mounted service account token | Denied | Native CEL (`AS02`) |
+| Writable root filesystem | Denied | Native CEL (`AS03`) |
+| Command override on signed image | Denied | Native CEL (`AS05`) |
+| Extra sidecar container | Denied | Native CEL (`AS06`) |
+| Privileged container | Denied | Pod Security Admission (`restricted`) |
+
+All eight probes matched EKS audit logs in the [signed receipt](evidence/eks/receipt.json), alongside the [CycloneDX SBOM](evidence/eks/scrubber.cdx.json). After deploying two replicas on separate workers and confirming a live response, I deleted the temporary EKS cluster so it would not burn through my credits :)
+
+![Private Amazon ECR repository showing approved, unsigned, and Cosign signature artifacts](docs/console/ecr-scrubber.png)
+
+*Figure 2. Private ECR archive holding the `approved` image, the `unsigned` test build, and the Cosign `.sig` artifact.*
+
+If you want the full story of what broke during testing or how to reproduce either path, check the [build notes](docs/build-notes.md), the [Lambda runbook](docs/operations.md), or the [container runbook](docs/containers.md). Thanks for taking a look :)
