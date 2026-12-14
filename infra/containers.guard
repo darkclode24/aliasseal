@@ -1,0 +1,27 @@
+rule scoped_cluster when Resources.Cluster exists {
+  Resources.Cluster.Properties.ResourcesVpcConfig {
+    EndpointPrivateAccess == true
+    PublicAccessCidrs[*].Ref == "OperatorCIDR"
+  }
+  Resources.WorkerTemplate.Properties.LaunchTemplateData {
+    MetadataOptions.HttpTokens == "required"
+    MetadataOptions.HttpPutResponseHopLimit == 1
+    BlockDeviceMappings[*].Ebs.Encrypted == true
+  }
+  Resources.Workers.Properties.ScalingConfig.MaxSize <= 2
+}
+
+rule signed_archive when Resources.Registry exists {
+  Resources.Registry.Properties.ImageTagMutability == "IMMUTABLE"
+  Resources.Registry.Properties.ImageScanningConfiguration.ScanOnPush == true
+  Resources.ImageKey.Properties.KeyUsage == "SIGN_VERIFY"
+  Resources.ImageKey.DeletionPolicy == "Retain"
+}
+
+rule reader_role when Resources.Reader exists {
+  Resources.Reader.Properties.AssumeRolePolicyDocument.Statement[*] {
+    Action == "sts:AssumeRoleWithWebIdentity"
+    Condition.StringEquals exists
+    Principal.Federated.Ref == "Provider"
+  }
+}
