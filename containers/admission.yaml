@@ -1,0 +1,96 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: aliasseal-runtime
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+  validations:
+    - expression: >-
+        object.spec.containers.size() == 1 &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.size() == 0) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.size() == 0)
+      message: "AS01 single application container required"
+    - expression: >-
+        object.spec.containers.all(c, c.image.startsWith('__REPO__@sha256:') &&
+        c.image.matches('^[^@]+@sha256:[0-9a-f]{64}$'))
+      message: "AS02 use a digest in the approved repository"
+    - expression: >-
+        object.spec.serviceAccountName == 'scrubber' &&
+        has(object.spec.automountServiceAccountToken) && !object.spec.automountServiceAccountToken &&
+        (!has(object.spec.volumes) || object.spec.volumes.size() == 0)
+      message: "AS03 unmounted scrubber identity and no volumes required"
+    - expression: >-
+        object.spec.containers.all(c, has(c.securityContext) &&
+        has(c.securityContext.readOnlyRootFilesystem) && c.securityContext.readOnlyRootFilesystem)
+      message: "AS04 filesystem must be read-only"
+    - expression: >-
+        object.spec.containers.all(c,
+        (!has(c.command) || c.command.size() == 0) &&
+        (!has(c.args) || c.args.size() == 0) &&
+        (!has(c.env) || c.env.size() == 0) &&
+        (!has(c.envFrom) || c.envFrom.size() == 0) &&
+        !has(c.lifecycle))
+      message: "AS05 preserve the signed entrypoint and environment"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: aliasseal-runtime
+spec:
+  policyName: aliasseal-runtime
+  validationActions: [Deny, Audit]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: aliasseal
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: aliasseal-signature
+spec:
+  failurePolicy: Fail
+  validationActions: [Deny]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: true
+    required: true
+  evaluation:
+    background:
+      enabled: false
+  autogen:
+    podControllers:
+      controllers: []
+  webhookConfiguration:
+    timeoutSeconds: 20
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: aliasseal
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "__REPO__*"
+  credentials:
+    providers: [amazon]
+  attestors:
+    - name: reviewer
+      cosign:
+        ctlog:
+          insecureIgnoreTlog: true
+        key:
+          data: |
+            __PUBLIC_KEY__
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.reviewer])).all(count, count > 0)
+      message: "AS06 a valid AliasSeal image signature is required"

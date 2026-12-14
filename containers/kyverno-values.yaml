@@ -1,0 +1,19 @@
+# The lab exercises admission only. No background mutation or report storage.
+backgroundController:
+  enabled: false
+cleanupController:
+  enabled: false
+reportsController:
+  enabled: false
+admissionController:
+  replicas: 1
+  rbac:
+    serviceAccount:
+      name: kyverno-admission-controller
+  container:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 160Mi
+      limits:
+        memory: 512Mi
