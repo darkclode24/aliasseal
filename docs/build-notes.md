@@ -18,6 +18,8 @@ I ran into one more surprise with the IAM policy simulator, which reported `impl
 | Edited after signing | `signature` |
 | Valid signature, wrong ZIP | `digest` |
 
+![Execution role on aliasseal-gate](console/lambda-gate-permissions.png)
+
 ## Checking which code actually ran
 
 Next I fired two identical signed promotions in parallel. Request B won, Request A came back `stale`, and invoking `live` returned version 2 with the new `method` field:
@@ -44,4 +46,4 @@ Funny enough, I caught myself making the exact same mistake when testing a privi
 
 Because the copied manifest still had `allowPrivilegeEscalation: false`, Kubernetes threw out the contradictory spec during schema validation before Pod Security Admission ever ran. Once I [fixed both fields in the test](../tools/admission.py) and ran the dry run again, the restricted Pod Security profile blocked it with HTTP 403. That is why the [signed EKS receipt](../evidence/eks/receipt.json) pairs each decision with its matching EKS audit code, and the [container notes](containers.md) walk through the other seven probes.
 
-If you want to see what the gate trusts and what stays outside its reach, the [design notes](design.md) lay out the full threat model.
+If you want to see what the gate trusts and what stays outside its reach, the [design notes](design.md) lay out the full threat model, and [console.md](console.md) has all 10 redacted AWS screenshots.

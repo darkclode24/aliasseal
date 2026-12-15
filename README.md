@@ -2,7 +2,7 @@
 
 I built AliasSeal because I wanted to see how much damage a compromised build job can still do if it can publish new artifacts without having permission to put them into production. I tested that boundary across two AWS runtimes using the same [Python event scrubber](workload/release.py): a KMS-gated Lambda alias and an EKS cluster enforcing Cosign signatures alongside Kubernetes admission policies.
 
-[Build notes](docs/build-notes.md) · [Permissions and limits](docs/design.md) · [Container and EKS notes](docs/containers.md) · [Run the lab](docs/operations.md)
+[Build notes](docs/build-notes.md) · [Permissions and limits](docs/design.md) · [Container and EKS notes](docs/containers.md) · [AWS Console captures](docs/console.md) · [Run the lab](docs/operations.md)
 
 ![AliasSeal serverless and container release architecture](docs/architecture.png)
 
@@ -70,4 +70,4 @@ All eight probes matched EKS audit logs in the [signed receipt](evidence/eks/rec
 
 *Figure 2. Private ECR archive holding the `approved` image, the `unsigned` test build, and the Cosign `.sig` artifact.*
 
-If you want the full story of what broke during testing or how to reproduce either path, check the [build notes](docs/build-notes.md), the [Lambda runbook](docs/operations.md), or the [container runbook](docs/containers.md). Thanks for taking a look :)
+If you want the full story of what broke during testing, all 10 redacted screenshots, or steps to reproduce either path, check the [build notes](docs/build-notes.md), [AWS Console captures](docs/console.md), [Lambda runbook](docs/operations.md), or [container runbook](docs/containers.md). Thanks for taking a look :)
