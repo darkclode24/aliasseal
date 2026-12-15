@@ -1,0 +1,2 @@
+# The KMS-signed receipt covers the original CycloneDX bytes.
+*.cdx.json -text
