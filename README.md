@@ -21,7 +21,7 @@ I deployed and tested the same application across both serverless (AWS Lambda) a
 
 ## Live AWS evidence
 
-The project was built with Infrastructure as Code (CloudFormation), scanned with Trivy (reaching zero vulnerabilities), and verified against live AWS CloudTrail and EKS audit logs.
+I defined the infrastructure in CloudFormation, scanned the container image with Trivy (0 vulnerabilities), and matched every release move against live AWS CloudTrail and EKS audit logs.
 
 ![CloudTrail event history for alias changes by the gate](docs/console/cloudtrail-events.png)
 
@@ -33,7 +33,7 @@ The project was built with Infrastructure as Code (CloudFormation), scanned with
 
 ## Technologies used
 
-AWS Lambda · AWS KMS · AWS IAM · AWS CloudFormation · AWS CloudTrail · Amazon CloudWatch · Amazon ECR · Amazon EKS · Docker · Trivy · Cosign · Kyverno · Kubernetes Admission Control · Python · GitHub Actions
+AWS Lambda, AWS KMS, AWS IAM, AWS CloudFormation, AWS CloudTrail, Amazon CloudWatch, Amazon ECR, Amazon EKS, Docker, Trivy, Cosign, Kyverno, Kubernetes Admission Control, Python, and GitHub Actions.
 
 ## Documentation
 
