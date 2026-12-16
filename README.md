@@ -2,7 +2,7 @@
 
 **AliasSeal** is a cloud security and DevSecOps project on AWS that stops a compromised build pipeline from pushing unapproved code into production. Even if an attacker takes over the build job or container registry, live traffic cannot move without a separate cryptographic approval and runtime policy check.
 
-**[Read the full documentation on GitBook →](https://bintdev.gitbook.io/docs/)**
+**[Read the full documentation on GitBook →](https://bintdev.gitbook.io/docs/aliasseal)**
 
 ![AliasSeal serverless and container release architecture](docs/architecture.png)
 
@@ -37,4 +37,4 @@ AWS Lambda, AWS KMS, AWS IAM, AWS CloudFormation, AWS CloudTrail, Amazon CloudWa
 
 ## Documentation
 
-All technical deep dives, architecture decisions, debugging notes, threat model, deployment runbooks, and all 10 redacted AWS Console screenshots are hosted on **[GitBook](https://bintdev.gitbook.io/docs/)**. Thanks for taking a look :)
+All technical deep dives, architecture decisions, debugging notes, threat model, deployment runbooks, and all 10 redacted AWS Console screenshots are hosted on **[GitBook](https://bintdev.gitbook.io/docs/aliasseal)**. Thanks for taking a look :)
