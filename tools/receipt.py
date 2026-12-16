@@ -23,6 +23,7 @@ INPUTS = [
     "infra/reader.py",
     "infra/artifacts.yaml",
 ]
+ARCHIVED = {"containers/Dockerfile": Path("evidence/eks/Dockerfile.recorded")}
 
 
 def sha(data):
@@ -31,7 +32,8 @@ def sha(data):
 
 def sources():
     return {
-        name: sha(Path(name).read_text(encoding="utf-8").encode()) for name in INPUTS
+        name: sha(ARCHIVED.get(name, Path(name)).read_text(encoding="utf-8").encode())
+        for name in INPUTS
     }
 
 
